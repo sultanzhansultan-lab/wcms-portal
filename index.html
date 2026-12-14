@@ -540,20 +540,160 @@
       letter-spacing: -0.01em;
     }
 
-    .search-input {
+    .filters-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-input,
+    .filter-select {
       padding: 8px 12px;
       border: 1px solid var(--border);
       border-radius: 6px;
       font-family: var(--font-sans);
       font-size: 13px;
       color: var(--text-main);
-      width: 260px;
+      background: var(--white);
       outline: none;
     }
 
-    .search-input:focus {
+    .search-input {
+      width: 240px;
+    }
+
+    .search-input:focus,
+    .filter-select:focus {
       border-color: var(--navy-900);
     }
+
+    .alert-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+      font-size: 12.5px;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    /* --- ROOM AVAILABILITY GRID IN SITE REQUEST --- */
+    .room-summary-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .room-stat {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--navy-900);
+      font-weight: 600;
+    }
+
+    .room-stat.free {
+      background: #F0FDF4;
+      border-color: #BBF7D0;
+      color: #166534;
+    }
+
+    .room-stat.busy {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: #991B1B;
+    }
+
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .room-tile {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 12px;
+      background: var(--white);
+      transition: all 0.15s ease;
+    }
+
+    .room-tile.available {
+      border-color: #86EFAC;
+      background: #F0FDF4;
+      cursor: pointer;
+    }
+
+    .room-tile.available:hover {
+      border-color: var(--navy-900);
+      transform: translateY(-1px);
+    }
+
+    .room-tile.partial {
+      border-color: #FCD34D;
+      background: #FFFBEB;
+      cursor: pointer;
+    }
+
+    .room-tile.occupied {
+      border-color: #FCA5A5;
+      background: #FEF2F2;
+      opacity: 0.92;
+    }
+
+    .room-tile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .room-num {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .room-blk {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.75);
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .room-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .room-status-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .tag-free { background: #DCFCE7; color: #166534; }
+    .tag-partial { background: #FEF3C7; color: #92400E; }
+    .tag-occupied { background: #FEE2E2; color: #991B1B; }
 
     table {
       width: 100%;
@@ -635,7 +775,7 @@
     /* --- ADD FORM BAR --- */
     .inline-form {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
       background: var(--surface-subtle);
       padding: 12px 14px;
@@ -747,7 +887,7 @@
       <div class="topbar">
         <div>
           <h1 id="page-title">Camp Occupancy Overview</h1>
-          <p id="page-subtitle">Real-time monitoring of residents, arrival requests, incidents, and room maintenance</p>
+          <p id="page-subtitle">Single blocks: 1A–1C, 2A–2C (1 bed) · Twin blocks: 3A–3C, 5A–5C (2 beds)</p>
         </div>
         <div class="topbar-actions">
           <button class="btn-sm btn-outline" onclick="resetDemoData()">Reset Demo Data</button>
@@ -758,7 +898,6 @@
       <!-- TAB 1: DASHBOARD (SCOREBALLS) -->
       <section id="tab-dashboard" class="tab-section active">
         <div class="scoreballs-grid">
-          <!-- Scoreball 1: Current Residents -->
           <div class="scoreball-card" id="card-total">
             <div class="scoreball-ring" id="ring-total">
               <div class="scoreball-inner">
@@ -771,7 +910,6 @@
             <span class="pill pill-navy" id="pill-total">1% Occupied — Normal</span>
           </div>
 
-          <!-- Scoreball 2: Site Request -->
           <div class="scoreball-card status-yellow" id="card-req">
             <div class="scoreball-ring" id="ring-req">
               <div class="scoreball-inner">
@@ -784,7 +922,6 @@
             <span class="pill pill-yellow">Review Queue</span>
           </div>
 
-          <!-- Scoreball 3: People Errors -->
           <div class="scoreball-card status-red" id="card-err">
             <div class="scoreball-ring" id="ring-err">
               <div class="scoreball-inner">
@@ -797,7 +934,6 @@
             <span class="pill pill-red">Reception Alert</span>
           </div>
 
-          <!-- Scoreball 4: Poor / Maintenance -->
           <div class="scoreball-card status-yellow" id="card-poor">
             <div class="scoreball-ring" id="ring-poor">
               <div class="scoreball-inner">
@@ -821,6 +957,7 @@
                 <th>Full Name</th>
                 <th>Contractor / Department</th>
                 <th>Block &amp; Room</th>
+                <th>Bed Type</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -834,13 +971,37 @@
         <div class="panel">
           <div class="panel-header">
             <h3>Active Residents (Employees)</h3>
-            <input type="text" class="search-input" id="emp-search" placeholder="Search name, company, or room..." oninput="renderAll()" />
+            <div class="filters-group">
+              <select class="filter-select" id="emp-block-filter" onchange="renderAll()">
+                <option value="">All Blocks (1A–5C)</option>
+                <optgroup label="Single Blocks (1 Bed)">
+                  <option value="1A">Block 1A (Single)</option>
+                  <option value="1B">Block 1B (Single)</option>
+                  <option value="1C">Block 1C (Single)</option>
+                  <option value="2A">Block 2A (Single)</option>
+                  <option value="2B">Block 2B (Single)</option>
+                  <option value="2C">Block 2C (Single)</option>
+                </optgroup>
+                <optgroup label="Twin Blocks (2 Beds)">
+                  <option value="3A">Block 3A (2 Beds)</option>
+                  <option value="3B">Block 3B (2 Beds)</option>
+                  <option value="3C">Block 3C (2 Beds)</option>
+                  <option value="5A">Block 5A (2 Beds)</option>
+                  <option value="5B">Block 5B (2 Beds)</option>
+                  <option value="5C">Block 5C (2 Beds)</option>
+                </optgroup>
+              </select>
+              <input type="text" class="search-input" id="emp-search" placeholder="Search name, company, or room..." oninput="renderAll()" />
+            </div>
           </div>
+
+          <div id="emp-alert" class="alert-banner"></div>
 
           <div class="inline-form">
             <input type="text" id="new-emp-name" placeholder="Full Name" />
             <input type="text" id="new-emp-company" placeholder="Company (e.g. KazMinerals)" />
-            <input type="text" id="new-emp-room" placeholder="Block & Room (e.g. Block A - 204)" />
+            <select id="new-emp-block"></select>
+            <input type="text" id="new-emp-room" placeholder="Room # (e.g. 100)" />
             <button class="btn-sm btn-navy" onclick="addEmployee()">+ Check In</button>
           </div>
 
@@ -849,8 +1010,8 @@
               <tr>
                 <th>Full Name</th>
                 <th>Company</th>
-                <th>Room</th>
-                <th>Status</th>
+                <th>Block &amp; Room</th>
+                <th>Room Capacity</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -861,14 +1022,59 @@
 
       <!-- TAB 3: SITE REQUEST -->
       <section id="tab-requests" class="tab-section">
+        <!-- AVAILABLE & OCCUPIED ROOMS GRID -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Available &amp; Occupied Rooms (Click a free room to select)</h3>
+            <div class="filters-group">
+              <select class="filter-select" id="req-room-status-filter" onchange="renderAll()">
+                <option value="all">All Rooms</option>
+                <option value="free">Available Only</option>
+                <option value="busy">Occupied / Partial</option>
+              </select>
+              <select class="filter-select" id="req-room-block-filter" onchange="renderAll()">
+                <option value="">All Blocks (1A–5C)</option>
+                <optgroup label="Block Group 1 (100–150 · 1 Bed)">
+                  <option value="1A">Block 1A</option>
+                  <option value="1B">Block 1B</option>
+                  <option value="1C">Block 1C</option>
+                </optgroup>
+                <optgroup label="Block Group 2 (200–250 · 1 Bed)">
+                  <option value="2A">Block 2A</option>
+                  <option value="2B">Block 2B</option>
+                  <option value="2C">Block 2C</option>
+                </optgroup>
+                <optgroup label="Block Group 3 (300–350 · 2 Beds)">
+                  <option value="3A">Block 3A</option>
+                  <option value="3B">Block 3B</option>
+                  <option value="3C">Block 3C</option>
+                </optgroup>
+                <optgroup label="Block Group 5 (500–550 · 2 Beds)">
+                  <option value="5A">Block 5A</option>
+                  <option value="5B">Block 5B</option>
+                  <option value="5C">Block 5C</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+
+          <div class="room-summary-bar" id="room-summary-bar"></div>
+          <div class="rooms-grid" id="rooms-grid"></div>
+        </div>
+
+        <!-- SITE REQUESTS TABLE & FORM -->
         <div class="panel">
           <div class="panel-header">
             <h3>Site Arrival Requests</h3>
           </div>
 
+          <div id="req-alert" class="alert-banner"></div>
+
           <div class="inline-form">
             <input type="text" id="new-req-name" placeholder="Arriving Employee Name" />
             <input type="text" id="new-req-company" placeholder="Contractor Company" />
+            <select id="new-req-block"></select>
+            <input type="text" id="new-req-room" placeholder="Room # (e.g. 110)" />
             <input type="text" id="new-req-date" placeholder="Arrival Date (e.g. 2026-12-15)" />
             <button class="btn-sm btn-navy" onclick="addRequest()">+ Add Request</button>
           </div>
@@ -878,6 +1084,7 @@
               <tr>
                 <th>Employee</th>
                 <th>Contractor</th>
+                <th>Requested Room</th>
                 <th>Arrival Date</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -897,7 +1104,8 @@
 
           <div class="inline-form">
             <input type="text" id="new-err-name" placeholder="Employee Name" />
-            <input type="text" id="new-err-room" placeholder="Room" />
+            <select id="new-err-block"></select>
+            <input type="text" id="new-err-room" placeholder="Room # (e.g. 210)" />
             <select id="new-err-level">
               <option value="Yellow">Warning (Yellow)</option>
               <option value="Red">Critical Violation (Red)</option>
@@ -910,7 +1118,7 @@
             <thead>
               <tr>
                 <th>Employee</th>
-                <th>Room</th>
+                <th>Block &amp; Room</th>
                 <th>Description</th>
                 <th>Severity</th>
                 <th>Action</th>
@@ -929,7 +1137,8 @@
           </div>
 
           <div class="inline-form">
-            <input type="text" id="new-poor-room" placeholder="Block / Room" />
+            <select id="new-poor-block"></select>
+            <input type="text" id="new-poor-room" placeholder="Room # (e.g. 120)" />
             <input type="text" id="new-poor-issue" placeholder="Issue (e.g. Door lock fault)" />
             <select id="new-poor-priority">
               <option value="Yellow">Standard (Yellow)</option>
@@ -941,7 +1150,8 @@
           <table>
             <thead>
               <tr>
-                <th>Room</th>
+                <th>Block &amp; Room</th>
+                <th>Type</th>
                 <th>Issue</th>
                 <th>Priority</th>
                 <th>Action</th>
@@ -957,32 +1167,114 @@
   <script>
     const TOTAL_CAPACITY = 500;
 
+    // Room numbers per block group
+    const GROUP_ROOMS = {
+      "1": ["100", "110", "120", "130", "140", "150"],
+      "2": ["200", "210", "220", "230", "240", "250"],
+      "3": ["300", "310", "320", "330", "340", "350"],
+      "5": ["500", "510", "520", "530", "540", "550"]
+    };
+
+    // Block configuration: 1A-1C, 2A-2C (1 bed) | 3A-3C, 5A-5C (2 beds)
+    const BLOCK_CONFIG = {
+      "1A": { beds: 1, group: "1", type: "Single (1 Bed)" },
+      "1B": { beds: 1, group: "1", type: "Single (1 Bed)" },
+      "1C": { beds: 1, group: "1", type: "Single (1 Bed)" },
+      "2A": { beds: 1, group: "2", type: "Single (1 Bed)" },
+      "2B": { beds: 1, group: "2", type: "Single (1 Bed)" },
+      "2C": { beds: 1, group: "2", type: "Single (1 Bed)" },
+      "3A": { beds: 2, group: "3", type: "Twin (2 Beds)" },
+      "3B": { beds: 2, group: "3", type: "Twin (2 Beds)" },
+      "3C": { beds: 2, group: "3", type: "Twin (2 Beds)" },
+      "5A": { beds: 2, group: "5", type: "Twin (2 Beds)" },
+      "5B": { beds: 2, group: "5", type: "Twin (2 Beds)" },
+      "5C": { beds: 2, group: "5", type: "Twin (2 Beds)" }
+    };
+
+    function populateBlockSelects() {
+      const selects = ["new-emp-block", "new-req-block", "new-err-block", "new-poor-block"];
+      const optionsHtml = Object.keys(BLOCK_CONFIG).map(b => {
+        const cfg = BLOCK_CONFIG[b];
+        return `<option value="${b}">Block ${b} — ${cfg.type}</option>`;
+      }).join("");
+
+      selects.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = optionsHtml;
+      });
+    }
+
+    function formatRoomLabel(block, room) {
+      const cleanRoom = (room || "100").trim();
+      return `Block ${block} — Room ${cleanRoom}`;
+    }
+
+    function getOccupantsInRoom(block, room) {
+      const r = (room || "").trim().toLowerCase();
+      return state.employees.filter(e => e.block === block && (e.room || "").trim().toLowerCase() === r).length;
+    }
+
+    function getPendingRequestsInRoom(block, room) {
+      const r = (room || "").trim().toLowerCase();
+      return state.requests.filter(req => req.block === block && (req.room || "").trim().toLowerCase() === r).length;
+    }
+
+    function canAssignRoom(block, room) {
+      const cfg = BLOCK_CONFIG[block] || { beds: 1 };
+      const current = getOccupantsInRoom(block, room);
+      if (current >= cfg.beds) {
+        return {
+          ok: false,
+          message: `Block ${block} Room ${room} is already at full capacity (${current}/${cfg.beds} ${cfg.beds === 1 ? "bed" : "beds"}).`
+        };
+      }
+      return { ok: true };
+    }
+
+    function selectRoomForRequest(block, room) {
+      const blockSelect = document.getElementById("new-req-block");
+      const roomInput = document.getElementById("new-req-room");
+      if (blockSelect) blockSelect.value = block;
+      if (roomInput) {
+        roomInput.value = room;
+        roomInput.focus();
+      }
+    }
+
+    function showAlert(id, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 4500);
+    }
+
     const defaultState = {
       employees: [
-        { id: 1, name: "Sultan Tleulessov", company: "Site Contracting", room: "Block 1 — Room 102" },
-        { id: 2, name: "Yerlan Akhmetov", company: "KazMinerals Aktogay", room: "Block 1 — Room 105" },
-        { id: 3, name: "Daniyar Sadykov", company: "StroyService", room: "Block 2 — Room 210" },
-        { id: 4, name: "Ruslan Ibragimov", company: "GeoSurvey", room: "Block 2 — Room 214" },
-        { id: 5, name: "Azamat Nurpeisov", company: "KazMinerals Aktogay", room: "Block 3 — Room 301" }
+        { id: 1, name: "Sultan Tleulessov", company: "Site Contracting", block: "1A", room: "100" },
+        { id: 2, name: "Yerlan Akhmetov", company: "KazMinerals Aktogay", block: "1B", room: "110" },
+        { id: 3, name: "Daniyar Sadykov", company: "StroyService", block: "3A", room: "300" },
+        { id: 4, name: "Ruslan Ibragimov", company: "GeoSurvey", block: "3A", room: "300" },
+        { id: 5, name: "Azamat Nurpeisov", company: "KazMinerals Aktogay", block: "5B", room: "510" }
       ],
       requests: [
-        { id: 101, name: "Nurlan Zhumabayev", company: "TechMontazh", date: "2026-12-15" },
-        { id: 102, name: "Timur Kaliyev", company: "KazMinerals", date: "2026-12-16" }
+        { id: 101, name: "Nurlan Zhumabayev", company: "TechMontazh", block: "2A", room: "200", date: "2026-12-15" },
+        { id: 102, name: "Timur Kaliyev", company: "KazMinerals", block: "5B", room: "510", date: "2026-12-16" }
       ],
       errors: [
-        { id: 201, name: "Alexey Sidorov", room: "Block 2 — Room 208", desc: "Key card not returned prior to rotation off", level: "Yellow" },
-        { id: 202, name: "Olzhas Bekov", room: "Block 1 — Room 112", desc: "Camp quiet-hours and residence policy breach", level: "Red" }
+        { id: 201, name: "Alexey Sidorov", block: "2C", room: "220", desc: "Key card not returned prior to rotation off", level: "Yellow" },
+        { id: 202, name: "Olzhas Bekov", block: "1C", room: "120", desc: "Camp quiet-hours and residence policy breach", level: "Red" }
       ],
       poor: [
-        { id: 301, room: "Block 1 — Room 118", issue: "Entry door latch misaligned", priority: "Red" },
-        { id: 302, room: "Block 3 — Room 309", issue: "Bathroom ceiling fixture replacement", priority: "Yellow" }
+        { id: 301, block: "1A", room: "130", issue: "Entry door latch misaligned", priority: "Red" },
+        { id: 302, block: "3C", room: "320", issue: "Bathroom ceiling fixture replacement", priority: "Yellow" }
       ]
     };
 
-    let state = JSON.parse(localStorage.getItem("wcms_data_v2")) || defaultState;
+    let state = JSON.parse(localStorage.getItem("wcms_data_v4")) || defaultState;
 
     function saveState() {
-      localStorage.setItem("wcms_data_v2", JSON.stringify(state));
+      localStorage.setItem("wcms_data_v4", JSON.stringify(state));
       renderAll();
     }
 
@@ -1017,6 +1309,7 @@
     function showApp() {
       document.getElementById("login-screen").style.display = "none";
       document.getElementById("app-screen").style.display = "block";
+      populateBlockSelects();
       renderAll();
     }
 
@@ -1028,15 +1321,15 @@
     const tabMeta = {
       "dashboard": {
         title: "Camp Occupancy Overview",
-        subtitle: "Real-time monitoring of residents, arrival requests, incidents, and room maintenance"
+        subtitle: "Single blocks: 1A–1C, 2A–2C (1 bed) · Twin blocks: 3A–3C, 5A–5C (2 beds)"
       },
       "employees": {
         title: "Employees — Active Camp Residents",
-        subtitle: "Directory of checked-in personnel, contractors, and room assignments"
+        subtitle: "Filter by single blocks (1A–2C) or twin blocks (3A–5C) and manage room assignments"
       },
       "requests": {
-        title: "Site Request — Incoming Allocations",
-        subtitle: "Approve pending arrival requests or decline unscheduled entries"
+        title: "Site Request — Room Availability & Allocations",
+        subtitle: "View available and occupied rooms (100–150, 200–250, 300–350, 500–550) and process requests"
       },
       "people-errors": {
         title: "People Errors — Incidents & Compliance",
@@ -1044,7 +1337,7 @@
       },
       "poor": {
         title: "Poor — Room & Facility Maintenance",
-        subtitle: "Monitor reported room defects and maintenance priorities"
+        subtitle: "Monitor reported room defects across blocks 1A–5C"
       }
     };
 
@@ -1065,6 +1358,90 @@
       const clamped = Math.min(100, Math.max(4, percent));
       document.getElementById(elementId).style.background =
         `conic-gradient(${colorHex} ${clamped}%, #E2E8F0 ${clamped}%)`;
+    }
+
+    // --- ROOMS GRID IN SITE REQUEST ---
+    function buildAllRooms() {
+      const rooms = [];
+      Object.keys(BLOCK_CONFIG).forEach(block => {
+        const cfg = BLOCK_CONFIG[block];
+        const roomNums = GROUP_ROOMS[cfg.group] || [];
+        roomNums.forEach(num => {
+          const occ = getOccupantsInRoom(block, num);
+          const pending = getPendingRequestsInRoom(block, num);
+          let status = "free";
+          if (occ >= cfg.beds) {
+            status = "occupied";
+          } else if (occ > 0) {
+            status = "partial";
+          }
+          rooms.push({
+            block,
+            room: num,
+            beds: cfg.beds,
+            occ,
+            pending,
+            status
+          });
+        });
+      });
+      return rooms;
+    }
+
+    function renderRoomsGrid() {
+      const allRooms = buildAllRooms();
+      const freeCount = allRooms.filter(r => r.status === "free").length;
+      const partialCount = allRooms.filter(r => r.status === "partial").length;
+      const fullCount = allRooms.filter(r => r.status === "occupied").length;
+
+      document.getElementById("room-summary-bar").innerHTML = `
+        <span class="room-stat free">Available: ${freeCount}</span>
+        <span class="room-stat">Partial (1/2 Twin): ${partialCount}</span>
+        <span class="room-stat busy">Occupied: ${fullCount}</span>
+        <span class="room-stat">Total Grid Rooms: ${allRooms.length}</span>
+      `;
+
+      const statusFilter = document.getElementById("req-room-status-filter").value;
+      const blockFilter = document.getElementById("req-room-block-filter").value;
+
+      const filtered = allRooms.filter(r => {
+        const matchBlock = !blockFilter || r.block === blockFilter;
+        const matchStatus =
+          statusFilter === "all" ||
+          (statusFilter === "free" && r.status === "free") ||
+          (statusFilter === "busy" && (r.status === "occupied" || r.status === "partial"));
+        return matchBlock && matchStatus;
+      });
+
+      document.getElementById("rooms-grid").innerHTML = filtered.map(r => {
+        let tileClass = "room-tile available";
+        let tagClass = "room-status-tag tag-free";
+        let tagText = "Available";
+
+        if (r.status === "occupied") {
+          tileClass = "room-tile occupied";
+          tagClass = "room-status-tag tag-occupied";
+          tagText = "Occupied";
+        } else if (r.status === "partial") {
+          tileClass = "room-tile partial";
+          tagClass = "room-status-tag tag-partial";
+          tagText = "1 Bed Free";
+        }
+
+        const pendingNote = r.pending > 0 ? ` · ${r.pending} req` : "";
+        const clickAttr = r.status !== "occupied" ? `onclick="selectRoomForRequest('${r.block}', '${r.room}')"` : "";
+
+        return `
+          <div class="${tileClass}" ${clickAttr} title="${r.status === 'occupied' ? 'Room full' : 'Click to assign to new request'}">
+            <div class="room-tile-top">
+              <span class="room-num">${r.room}</span>
+              <span class="room-blk">${r.block}</span>
+            </div>
+            <div class="room-meta">${r.occ}/${r.beds} ${r.beds === 1 ? "Single" : "Twin"}${pendingNote}</div>
+            <span class="${tagClass}">${tagText}</span>
+          </div>
+        `;
+      }).join("");
     }
 
     // --- RENDER ---
@@ -1115,37 +1492,55 @@
 
       // Dashboard Recent Table
       const dashBody = document.getElementById("dash-recent-body");
-      dashBody.innerHTML = state.employees.slice(-5).reverse().map(e => `
-        <tr>
-          <td><strong>${e.name}</strong></td>
-          <td>${e.company}</td>
-          <td class="mono">${e.room}</td>
-          <td><span class="badge badge-ok">On Site</span></td>
-        </tr>
-      `).join("");
+      dashBody.innerHTML = state.employees.slice(-5).reverse().map(e => {
+        const cfg = BLOCK_CONFIG[e.block] || { type: "Single (1 Bed)" };
+        return `
+          <tr>
+            <td><strong>${e.name}</strong></td>
+            <td>${e.company}</td>
+            <td class="mono">${formatRoomLabel(e.block, e.room)}</td>
+            <td><span class="badge badge-navy">${cfg.type}</span></td>
+            <td><span class="badge badge-ok">On Site</span></td>
+          </tr>
+        `;
+      }).join("");
 
-      // Employees Table
+      // Employees Table with Block Filter & Search
+      const blockFilter = document.getElementById("emp-block-filter").value;
       const q = (document.getElementById("emp-search").value || "").toLowerCase();
-      const filteredEmps = state.employees.filter(e =>
-        e.name.toLowerCase().includes(q) ||
-        e.company.toLowerCase().includes(q) ||
-        e.room.toLowerCase().includes(q)
-      );
-      document.getElementById("emp-table-body").innerHTML = filteredEmps.map(e => `
-        <tr>
-          <td><strong>${e.name}</strong></td>
-          <td>${e.company}</td>
-          <td class="mono">${e.room}</td>
-          <td><span class="badge badge-navy">Active</span></td>
-          <td><button class="action-btn btn-del" onclick="removeEmployee(${e.id})">Check Out</button></td>
-        </tr>
-      `).join("");
+      const filteredEmps = state.employees.filter(e => {
+        const matchBlock = !blockFilter || e.block === blockFilter;
+        const label = formatRoomLabel(e.block, e.room).toLowerCase();
+        const matchSearch = !q ||
+          e.name.toLowerCase().includes(q) ||
+          e.company.toLowerCase().includes(q) ||
+          label.includes(q);
+        return matchBlock && matchSearch;
+      });
 
-      // Requests Table
+      document.getElementById("emp-table-body").innerHTML = filteredEmps.map(e => {
+        const cfg = BLOCK_CONFIG[e.block] || { beds: 1 };
+        const occ = getOccupantsInRoom(e.block, e.room);
+        const isFull = occ >= cfg.beds;
+        return `
+          <tr>
+            <td><strong>${e.name}</strong></td>
+            <td>${e.company}</td>
+            <td class="mono">${formatRoomLabel(e.block, e.room)}</td>
+            <td><span class="badge ${isFull ? 'badge-navy' : 'badge-ok'}">${occ}/${cfg.beds} ${cfg.beds === 1 ? 'Single' : 'Twin'}</span></td>
+            <td><button class="action-btn btn-del" onclick="removeEmployee(${e.id})">Check Out</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      // Site Request Rooms Grid + Table
+      renderRoomsGrid();
+
       document.getElementById("req-table-body").innerHTML = state.requests.map(r => `
         <tr>
           <td><strong>${r.name}</strong></td>
           <td>${r.company}</td>
+          <td class="mono">${formatRoomLabel(r.block, r.room)}</td>
           <td class="mono">${r.date}</td>
           <td><span class="badge badge-warn">Pending</span></td>
           <td>
@@ -1159,7 +1554,7 @@
       document.getElementById("err-table-body").innerHTML = state.errors.map(err => `
         <tr>
           <td><strong>${err.name}</strong></td>
-          <td class="mono">${err.room}</td>
+          <td class="mono">${formatRoomLabel(err.block, err.room)}</td>
           <td>${err.desc}</td>
           <td><span class="badge ${err.level === 'Red' ? 'badge-danger' : 'badge-warn'}">${err.level}</span></td>
           <td><button class="action-btn btn-approve" onclick="removeError(${err.id})">Resolve</button></td>
@@ -1167,23 +1562,35 @@
       `).join("");
 
       // Poor Table
-      document.getElementById("poor-table-body").innerHTML = state.poor.map(p => `
-        <tr>
-          <td class="mono"><strong>${p.room}</strong></td>
-          <td>${p.issue}</td>
-          <td><span class="badge ${p.priority === 'Red' ? 'badge-danger' : 'badge-warn'}">${p.priority}</span></td>
-          <td><button class="action-btn btn-approve" onclick="removePoor(${p.id})">Fixed</button></td>
-        </tr>
-      `).join("");
+      document.getElementById("poor-table-body").innerHTML = state.poor.map(p => {
+        const cfg = BLOCK_CONFIG[p.block] || { type: "Single (1 Bed)" };
+        return `
+          <tr>
+            <td class="mono"><strong>${formatRoomLabel(p.block, p.room)}</strong></td>
+            <td><span class="badge badge-navy">${cfg.type}</span></td>
+            <td>${p.issue}</td>
+            <td><span class="badge ${p.priority === 'Red' ? 'badge-danger' : 'badge-warn'}">${p.priority}</span></td>
+            <td><button class="action-btn btn-approve" onclick="removePoor(${p.id})">Fixed</button></td>
+          </tr>
+        `;
+      }).join("");
     }
 
     // --- CRUD ACTIONS ---
     function addEmployee() {
       const name = document.getElementById("new-emp-name").value.trim();
       const company = document.getElementById("new-emp-company").value.trim() || "Contractor";
-      const room = document.getElementById("new-emp-room").value.trim() || "Block 1 — Room 101";
+      const block = document.getElementById("new-emp-block").value;
+      const room = document.getElementById("new-emp-room").value.trim() || "100";
       if (!name) return;
-      state.employees.push({ id: Date.now(), name, company, room });
+
+      const check = canAssignRoom(block, room);
+      if (!check.ok) {
+        showAlert("emp-alert", check.message);
+        return;
+      }
+
+      state.employees.push({ id: Date.now(), name, company, block, room });
       document.getElementById("new-emp-name").value = "";
       document.getElementById("new-emp-company").value = "";
       document.getElementById("new-emp-room").value = "";
@@ -1198,27 +1605,38 @@
     function addRequest() {
       const name = document.getElementById("new-req-name").value.trim();
       const company = document.getElementById("new-req-company").value.trim() || "Contractor";
+      const block = document.getElementById("new-req-block").value;
+      const room = document.getElementById("new-req-room").value.trim() || "100";
       const date = document.getElementById("new-req-date").value.trim() || "Today";
       if (!name) return;
-      state.requests.push({ id: Date.now(), name, company, date });
+
+      state.requests.push({ id: Date.now(), name, company, block, room, date });
       document.getElementById("new-req-name").value = "";
       document.getElementById("new-req-company").value = "";
+      document.getElementById("new-req-room").value = "";
       document.getElementById("new-req-date").value = "";
       saveState();
     }
 
     function approveRequest(id) {
       const req = state.requests.find(r => r.id === id);
-      if (req) {
-        state.employees.push({
-          id: Date.now(),
-          name: req.name,
-          company: req.company,
-          room: "Block 1 — Unassigned"
-        });
-        state.requests = state.requests.filter(r => r.id !== id);
-        saveState();
+      if (!req) return;
+
+      const check = canAssignRoom(req.block, req.room);
+      if (!check.ok) {
+        showAlert("req-alert", check.message);
+        return;
       }
+
+      state.employees.push({
+        id: Date.now(),
+        name: req.name,
+        company: req.company,
+        block: req.block,
+        room: req.room
+      });
+      state.requests = state.requests.filter(r => r.id !== id);
+      saveState();
     }
 
     function removeRequest(id) {
@@ -1228,11 +1646,13 @@
 
     function addError() {
       const name = document.getElementById("new-err-name").value.trim();
-      const room = document.getElementById("new-err-room").value.trim() || "Unassigned";
+      const block = document.getElementById("new-err-block").value;
+      const room = document.getElementById("new-err-room").value.trim() || "100";
       const level = document.getElementById("new-err-level").value;
       const desc = document.getElementById("new-err-desc").value.trim() || "Camp policy violation";
       if (!name) return;
-      state.errors.push({ id: Date.now(), name, room, level, desc });
+
+      state.errors.push({ id: Date.now(), name, block, room, level, desc });
       document.getElementById("new-err-name").value = "";
       document.getElementById("new-err-room").value = "";
       document.getElementById("new-err-desc").value = "";
@@ -1245,11 +1665,13 @@
     }
 
     function addPoor() {
+      const block = document.getElementById("new-poor-block").value;
       const room = document.getElementById("new-poor-room").value.trim();
       const issue = document.getElementById("new-poor-issue").value.trim();
       const priority = document.getElementById("new-poor-priority").value;
       if (!room || !issue) return;
-      state.poor.push({ id: Date.now(), room, issue, priority });
+
+      state.poor.push({ id: Date.now(), block, room, issue, priority });
       document.getElementById("new-poor-room").value = "";
       document.getElementById("new-poor-issue").value = "";
       saveState();
